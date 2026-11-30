@@ -1,0 +1,39 @@
+﻿@model IEnumerable<VetClinic.Web.Models.Entities.Clinic>
+@{ ViewData["Title"] = "Klinikler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Klinikler</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Klinik</a>
+</div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Klinik Adı</th>
+            <th>Adres</th>
+            <th>Telefon</th>
+            <th>Çalışma Saatleri</th>
+            <th>Hizmet / Hekim</th>
+            <th class="text-end">İşlemler</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model)
+    {
+        <tr>
+            <td class="fw-semibold">@item.Name</td>
+            <td>@item.Address</td>
+            <td>@item.Phone</td>
+            <td>@item.OpeningTime.ToString("HH:mm") – @item.ClosingTime.ToString("HH:mm")</td>
+            <td>@item.Services.Count hizmet / @item.Veterinarians.Count hekim</td>
+            <td class="text-end">
+                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                      onsubmit="return confirm('Bu kliniği silmek istediğinize emin misiniz?');">
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                </form>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
