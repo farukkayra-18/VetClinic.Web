@@ -1,0 +1,94 @@
+﻿@model VetClinic.Web.Models.ViewModels.AvailabilityViewModel
+@{
+    ViewData["Title"] = "Müsaitlik Saatleri";
+    string GunAdi(DayOfWeek d) => d switch
+    {
+        DayOfWeek.Monday => "Pazartesi",
+        DayOfWeek.Tuesday => "Salı",
+        DayOfWeek.Wednesday => "Çarşamba",
+        DayOfWeek.Thursday => "Perşembe",
+        DayOfWeek.Friday => "Cuma",
+        DayOfWeek.Saturday => "Cumartesi",
+        _ => "Pazar"
+    };
+}
+
+<h2 class="mb-1">@Model.VeterinarianName — Müsaitlik Saatleri</h2>
+<p class="text-muted mb-4">Klinik çalışma aralığı: @Model.ClinicHoursInfo</p>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <h5>Yeni Çalışma Aralığı Ekle</h5>
+        <form asp-action="AddAvailability" method="post">
+            <input type="hidden" asp-for="VeterinarianId" />
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="DayOfWeek" class="form-label"></label>
+                <select asp-for="DayOfWeek" class="form-select">
+                    <option value="1">Pazartesi</option>
+                    <option value="2">Salı</option>
+                    <option value="3">Çarşamba</option>
+                    <option value="4">Perşembe</option>
+                    <option value="5">Cuma</option>
+                    <option value="6">Cumartesi</option>
+                    <option value="0">Pazar</option>
+                </select>
+            </div>
+            <div class="row">
+                <div class="col-6 mb-3">
+                    <label asp-for="StartTime" class="form-label"></label>
+                    <input asp-for="StartTime" type="time" class="form-control" />
+                    <span asp-validation-for="StartTime" class="text-danger"></span>
+                </div>
+                <div class="col-6 mb-3">
+                    <label asp-for="EndTime" class="form-label"></label>
+                    <input asp-for="EndTime" type="time" class="form-control" />
+                    <span asp-validation-for="EndTime" class="text-danger"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Aralık Ekle</button>
+            @if (User.IsInRole("Admin"))
+            {
+                <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+            }
+        </form>
+    </div>
+
+    <div class="col-md-7">
+        <h5>Tanımlı Haftalık Program</h5>
+        @if (Model.ExistingSlots.Count == 0)
+        {
+            <div class="alert alert-info">Henüz müsaitlik saati tanımlanmamış.</div>
+        }
+        else
+        {
+            <table class="table table-sm align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Gün</th>
+                        <th>Saat Aralığı</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach (var slot in Model.ExistingSlots)
+                {
+                    <tr>
+                        <td class="fw-semibold">@GunAdi(slot.DayOfWeek)</td>
+                        <td>@slot.StartTime.ToString("HH:mm") – @slot.EndTime.ToString("HH:mm")</td>
+                        <td class="text-end">
+                            <form asp-action="DeleteAvailability" method="post" class="d-inline">
+                                <input type="hidden" name="id" value="@slot.Id" />
+                                <input type="hidden" name="vetId" value="@Model.VeterinarianId" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Kaldır</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

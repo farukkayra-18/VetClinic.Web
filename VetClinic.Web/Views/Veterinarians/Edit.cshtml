@@ -1,0 +1,45 @@
+﻿@model VetClinic.Web.Models.ViewModels.VeterinarianViewModel
+@{ ViewData["Title"] = "Veterineri Düzenle"; }
+
+<h2 class="mb-3">Veteriner Bilgilerini Düzenle</h2>
+<form asp-action="Edit" method="post" class="col-md-7">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="text-danger mb-2"></div>
+
+    <div class="mb-3">
+        <label asp-for="ClinicId" class="form-label"></label>
+        <select asp-for="ClinicId" asp-items="Model.Clinics" class="form-select"></select>
+        <span asp-validation-for="ClinicId" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="FullName" class="form-label"></label>
+        <input asp-for="FullName" class="form-control" />
+        <span asp-validation-for="FullName" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Specialization" class="form-label"></label>
+        <input asp-for="Specialization" class="form-control" />
+        <span asp-validation-for="Specialization" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Bio" class="form-label"></label>
+        <textarea asp-for="Bio" class="form-control" rows="2"></textarea>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-semibold">Verebildiği Hizmetler</label>
+        @foreach (var svc in Model.AvailableServices)
+        {
+            var isChecked = Model.SelectedServiceIds.Contains(int.Parse(svc.Value));
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="SelectedServiceIds"
+                       value="@svc.Value" id="svc_@svc.Value" @(isChecked ? "checked" : "") />
+                <label class="form-check-label" for="svc_@svc.Value">@svc.Text</label>
+            </div>
+        }
+    </div>
+
+    <button type="submit" class="btn btn-primary">Güncelle</button>
+    <a asp-action="Index" class="btn btn-secondary">İptal</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
