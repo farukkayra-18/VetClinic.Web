@@ -9,8 +9,6 @@
 
   <ItemGroup>
     <Folder Include="Controllers\Api\" />
-    <Folder Include="Controllers\Owner\" />
-    <Folder Include="Controllers\Vet\" />
     <Folder Include="Data\Migrations\" />
     <Folder Include="Mcp\" />
     <Folder Include="Models\DTOs\" />

@@ -1,0 +1,43 @@
+﻿@model IEnumerable<VetClinic.Web.Models.Entities.Pet>
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Evcil Hayvanlarım</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Evcil Hayvan</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz kayıtlı evcil hayvanınız bulunmuyor.</div>
+}
+else
+{
+    <div class="row g-3">
+        @foreach (var pet in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(pet.PhotoPath))
+                    {
+                        <img src="@pet.PhotoPath" class="card-img-top" alt="@pet.Name" style="height:200px;object-fit:cover;" />
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@pet.Name</h5>
+                        <p class="card-text text-muted mb-1">@pet.Species — @pet.Breed</p>
+                        <p class="card-text small mb-2">
+                            Doğum: @pet.BirthDate.ToString("dd.MM.yyyy") · @pet.WeightKg kg · @pet.Vaccinations.Count aşı
+                        </p>
+                        <a asp-action="Details" asp-route-id="@pet.Id" class="btn btn-sm btn-primary">Detay &amp; Aşı Karnesi</a>
+                        <a asp-action="Edit" asp-route-id="@pet.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
+                        <form asp-action="Delete" asp-route-id="@pet.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Bu hayvanı silmek istediğinize emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Sil</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

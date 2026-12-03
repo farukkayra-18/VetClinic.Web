@@ -1,0 +1,68 @@
+﻿@model VetClinic.Web.Models.Entities.Pet
+@{
+    ViewData["Title"] = Model.Name;
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>@Model.Name (@Model.Species)</h2>
+    <div>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Bilgileri Düzenle</a>
+        <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    @if (!string.IsNullOrEmpty(Model.PhotoPath))
+    {
+        <div class="col-md-3">
+            <img src="@Model.PhotoPath" alt="@Model.Name" class="img-fluid rounded border" />
+        </div>
+    }
+    <div class="col-md-9">
+        <dl class="row">
+            <dt class="col-sm-3">Irk</dt><dd class="col-sm-9">@Model.Breed</dd>
+            <dt class="col-sm-3">Doğum Tarihi</dt><dd class="col-sm-9">@Model.BirthDate.ToString("dd.MM.yyyy")</dd>
+            <dt class="col-sm-3">Kilo</dt><dd class="col-sm-9">@Model.WeightKg kg</dd>
+        </dl>
+    </div>
+</div>
+
+<h4 class="mb-2">Aşı Karnesi (Veteriner Kayıtları)</h4>
+@if (!Model.Vaccinations.Any())
+{
+    <div class="alert alert-light border">Veteriner hekim tarafından girilmiş bir aşı kaydı henüz bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Aşı Adı</th>
+                <th>Yapıldığı Tarih</th>
+                <th>Sonraki Doz</th>
+                <th>Veteriner Notu</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var vac in Model.Vaccinations)
+        {
+            <tr>
+                <td class="fw-semibold">@vac.VaccineName</td>
+                <td>@vac.AdministeredDate.ToString("dd.MM.yyyy")</td>
+                <td>
+                    @if (vac.NextDoseDate.HasValue)
+                    {
+                        var isUpcoming = vac.NextDoseDate.Value >= today;
+                        <span class="badge @(isUpcoming ? "bg-warning text-dark" : "bg-secondary")">
+                            @vac.NextDoseDate.Value.ToString("dd.MM.yyyy")
+                        </span>
+                    }
+                    else { <span class="text-muted">—</span> }
+                </td>
+                <td>@vac.Notes</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
