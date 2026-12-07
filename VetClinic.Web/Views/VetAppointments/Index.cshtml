@@ -1,0 +1,68 @@
+﻿@model IEnumerable<VetClinic.Web.Models.Entities.Appointment>
+@using VetClinic.Web.Models.Enums
+@{
+    ViewData["Title"] = "Randevu Yönetimi";
+    (string text, string css) Badge(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Pending => ("Bekliyor", "bg-warning text-dark"),
+        AppointmentStatus.Approved => ("Onaylandı", "bg-primary"),
+        AppointmentStatus.Rejected => ("Reddedildi", "bg-danger"),
+        AppointmentStatus.Completed => ("Tamamlandı", "bg-success"),
+        _ => ("İptal Edildi", "bg-secondary")
+    };
+}
+
+<h2 class="mb-3">@(User.IsInRole("Admin") ? "Tüm Klinik Randevuları" : "Randevularım")</h2>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Görüntülenecek randevu bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Hasta &amp; Sahibi</th>
+                <th>Hizmet</th>
+                @if (User.IsInRole("Admin")) { <th>Veteriner</th> }
+                <th>Durum</th>
+                <th>Muayene Notu</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var ap in Model)
+        {
+            var (text, css) = Badge(ap.Status);
+            <tr>
+                <td class="text-nowrap">@ap.StartAt.ToString("dd.MM.yyyy HH:mm") – @ap.EndAt.ToString("HH:mm")</td>
+                <td>
+                    <div class="fw-semibold">@ap.Pet.Name (@ap.Pet.Species)</div>
+                    <small class="text-muted">@ap.Pet.Owner.FullName</small>
+                </td>
+                <td>@ap.Service.Name (@ap.DurationMinutesSnapshot dk)</td>
+                @if (User.IsInRole("Admin")) { <td>@ap.Veterinarian.FullName</td> }
+                <td><span class="badge @css">@text</span></td>
+                <td>@(ap.ExaminationNote ?? "—")</td>
+                <td class="text-end text-nowrap">
+                    @if (ap.Status == AppointmentStatus.Pending)
+                    {
+                        <form asp-action="Approve" asp-route-id="@ap.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <form asp-action="Reject" asp-route-id="@ap.Id" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                        </form>
+                    }
+                    else if (ap.Status == AppointmentStatus.Approved && User.IsInRole("Veterinarian"))
+                    {
+                        <a asp-action="Complete" asp-route-id="@ap.Id" class="btn btn-sm btn-primary">Muayene Notu Gir</a>
+                    }
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}

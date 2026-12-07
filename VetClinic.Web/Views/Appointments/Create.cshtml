@@ -1,0 +1,54 @@
+﻿@model VetClinic.Web.Models.ViewModels.BookAppointmentViewModel
+@{ ViewData["Title"] = "Yeni Randevu Al"; }
+
+<h2 class="mb-3">Yeni Randevu Al</h2>
+
+<form asp-action="Create" method="get" class="row g-3 align-items-end mb-4">
+    <div class="col-md-3">
+        <label asp-for="PetId" class="form-label"></label>
+        <select asp-for="PetId" asp-items="Model.Pets" class="form-select" required></select>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="ServiceId" class="form-label"></label>
+        <select asp-for="ServiceId" asp-items="Model.Services" class="form-select" required></select>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Date" class="form-label"></label>
+        <input asp-for="Date" type="date" class="form-control" required />
+    </div>
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-primary w-100">Saatleri Göster</button>
+    </div>
+</form>
+
+@if (Model.Searched)
+{
+    <h5 class="mb-3">@Model.Date.ToString("dd.MM.yyyy") için Uygun Saatler</h5>
+    @if (Model.AvailableSlots.Count == 0)
+    {
+        <div class="alert alert-warning">Seçilen hizmet ve tarih için uygun hekim saati bulunamadı. Farklı bir gün deneyebilirsiniz.</div>
+    }
+    else
+    {
+        <div class="row g-2">
+            @foreach (var slot in Model.AvailableSlots)
+            {
+                <div class="col-md-4">
+                    <div class="border rounded p-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <div class="fw-semibold">@slot.StartAt.ToString("HH:mm") – @slot.EndAt.ToString("HH:mm")</div>
+                            <div class="small text-muted">@slot.VeterinarianName (@slot.Specialization)</div>
+                        </div>
+                        <form asp-action="Book" method="post">
+                            <input type="hidden" name="petId" value="@Model.PetId" />
+                            <input type="hidden" name="serviceId" value="@Model.ServiceId" />
+                            <input type="hidden" name="veterinarianId" value="@slot.VeterinarianId" />
+                            <input type="hidden" name="startAt" value="@slot.StartAt.ToString("o")" />
+                            <button type="submit" class="btn btn-sm btn-success">Randevu Al</button>
+                        </form>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+}

@@ -1,0 +1,64 @@
+﻿@model IEnumerable<VetClinic.Web.Models.Entities.Appointment>
+@using VetClinic.Web.Models.Enums
+@{
+    ViewData["Title"] = "Randevularım";
+    (string text, string css) Badge(AppointmentStatus s) => s switch
+    {
+        AppointmentStatus.Pending => ("Bekliyor", "bg-warning text-dark"),
+        AppointmentStatus.Approved => ("Onaylandı", "bg-primary"),
+        AppointmentStatus.Rejected => ("Reddedildi", "bg-danger"),
+        AppointmentStatus.Completed => ("Tamamlandı", "bg-success"),
+        _ => ("İptal Edildi", "bg-secondary")
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Randevularım</h2>
+    <a asp-action="Create" class="btn btn-primary">+ Yeni Randevu Al</a>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">Henüz bir randevunuz bulunmuyor.</div>
+}
+else
+{
+    <table class="table table-hover align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih / Saat</th>
+                <th>Evcil Hayvan</th>
+                <th>Hizmet</th>
+                <th>Veteriner</th>
+                <th>Ücret</th>
+                <th>Durum</th>
+                <th>Muayene Notu</th>
+                <th class="text-end">İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var ap in Model)
+            {
+                var (text, css) = Badge(ap.Status);
+                <tr>
+                    <td class="text-nowrap">@ap.StartAt.ToString("dd.MM.yyyy HH:mm") – @ap.EndAt.ToString("HH:mm")</td>
+                    <td class="fw-semibold">@ap.Pet.Name</td>
+                    <td>@ap.Service.Name (@ap.DurationMinutesSnapshot dk)</td>
+                    <td>@ap.Veterinarian.FullName</td>
+                    <td>@ap.PriceSnapshot.ToString("N2") TL</td>
+                    <td><span class="badge @css">@text</span></td>
+                    <td>@(ap.ExaminationNote ?? "—")</td>
+                    <td class="text-end">
+                        @if (ap.Status is AppointmentStatus.Pending or AppointmentStatus.Approved)
+                        {
+                            <form asp-action="Cancel" asp-route-id="@ap.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Randevuyu iptal etmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

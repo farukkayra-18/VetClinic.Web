@@ -1,3 +1,5 @@
+using VetClinic.Web.Services.Implementations;
+using VetClinic.Web.Services.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using VetClinic.Web.Data;
 using Microsoft.AspNetCore.Identity;
@@ -9,6 +11,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
+builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
+builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 3;

@@ -25,15 +25,18 @@
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Clinics" asp-action="Index">Klinikler</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Services" asp-action="Index">Hizmetler</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Veterinarians" asp-action="Index">Veterinerler</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="VetAppointments" asp-action="Index">Randevular</a></li>
                         }
                         @if (User.IsInRole("Veterinarian"))
                         {
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Veterinarians" asp-action="MyAvailability">Müsaitlik Saatlerim</a></li>
                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Vaccinations" asp-action="Index">Aşı Kayıtları</a></li>
+                            <li class="nav-item"><a class="nav-link text-dark" asp-controller="VetAppointments" asp-action="Index">Randevularım</a></li>
                         }
                         @if (User.IsInRole("Member"))
                         {
-                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a></li>   
+                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Pets" asp-action="Index">Evcil Hayvanlarım</a></li>  
+                             <li class="nav-item"><a class="nav-link text-dark" asp-controller="Appointments" asp-action="Index">Randevularım</a></li>
                         }
                             <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
