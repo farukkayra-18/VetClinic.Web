@@ -1,0 +1,104 @@
+﻿@{ ViewData["Title"] = "Ciro ve Randevu Raporu"; }
+
+<h2 class="mb-3">Hizmet Bazlı Randevu ve Ciro Raporu</h2>
+<p class="text-muted">Bu sayfa verileri canlı olarak <code>GET /api/reports/revenue-by-service</code> REST API ucundan çeker.</p>
+
+<div class="row g-2 align-items-end mb-4">
+    <div class="col-md-3">
+        <label for="fromDate" class="form-label">Başlangıç Tarihi</label>
+        <input type="date" id="fromDate" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label for="toDate" class="form-label">Bitiş Tarihi</label>
+        <input type="date" id="toDate" class="form-control" />
+    </div>
+    <div class="col-auto">
+        <button id="btnLoad" class="btn btn-primary">Raporu Getir</button>
+        <button id="btnClear" class="btn btn-outline-secondary">Tümü</button>
+    </div>
+</div>
+
+<div id="reportError" class="alert alert-danger d-none"></div>
+
+<table class="table table-hover align-middle">
+    <thead class="table-light">
+        <tr>
+            <th>Hizmet Adı</th>
+            <th class="text-end">Toplam Randevu</th>
+            <th class="text-end">Tamamlanan</th>
+            <th class="text-end">Toplam Ciro (TL)</th>
+        </tr>
+    </thead>
+    <tbody id="reportBody">
+        <tr><td colspan="4" class="text-muted">Yükleniyor...</td></tr>
+    </tbody>
+    <tfoot>
+        <tr class="table-secondary fw-bold">
+            <td>GENEL TOPLAM</td>
+            <td id="sumTotal" class="text-end">0</td>
+            <td id="sumCompleted" class="text-end">0</td>
+            <td id="sumRevenue" class="text-end">0,00 TL</td>
+        </tr>
+    </tfoot>
+</table>
+
+@section Scripts {
+<script>
+    async function loadReport() {
+        const errBox = document.getElementById('reportError');
+        const tbody = document.getElementById('reportBody');
+        errBox.classList.add('d-none');
+
+        const params = new URLSearchParams();
+        const from = document.getElementById('fromDate').value;
+        const to = document.getElementById('toDate').value;
+        if (from) params.append('from', from);
+        if (to) params.append('to', to);
+
+        const url = '/api/reports/revenue-by-service' + (params.toString() ? '?' + params : '');
+        const res = await fetch(url);
+
+        if (!res.ok) {
+            const err = await res.json().catch(() => ({ error: 'Rapor alınamadı.' }));
+            errBox.textContent = err.error || 'Hata oluştu.';
+            errBox.classList.remove('d-none');
+            return;
+        }
+
+        const data = await res.json();
+        if (data.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-muted">Seçilen aralıkta randevu kaydı bulunamadı.</td></tr>';
+            document.getElementById('sumTotal').textContent = '0';
+            document.getElementById('sumCompleted').textContent = '0';
+            document.getElementById('sumRevenue').textContent = '0,00 TL';
+            return;
+        }
+
+        let totalAp = 0, completedAp = 0, totalRev = 0;
+        tbody.innerHTML = data.map(row => {
+            totalAp += row.totalAppointments;
+            completedAp += row.completedAppointments;
+            totalRev += row.totalRevenue;
+            return `<tr>
+                <td class="fw-semibold">${row.serviceName}</td>
+                <td class="text-end">${row.totalAppointments}</td>
+                <td class="text-end">${row.completedAppointments}</td>
+                <td class="text-end">${row.totalRevenue.toLocaleString('tr-TR', { minimumFractionDigits: 2 })} TL</td>
+            </tr>`;
+        }).join('');
+
+        document.getElementById('sumTotal').textContent = totalAp;
+        document.getElementById('sumCompleted').textContent = completedAp;
+        document.getElementById('sumRevenue').textContent =
+            totalRev.toLocaleString('tr-TR', { minimumFractionDigits: 2 }) + ' TL';
+    }
+
+    document.getElementById('btnLoad').addEventListener('click', loadReport);
+    document.getElementById('btnClear').addEventListener('click', () => {
+        document.getElementById('fromDate').value = '';
+        document.getElementById('toDate').value = '';
+        loadReport();
+    });
+    loadReport();
+</script>
+}
