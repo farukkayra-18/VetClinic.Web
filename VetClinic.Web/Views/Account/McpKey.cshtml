@@ -1,0 +1,38 @@
+﻿@{
+    ViewData["Title"] = "MCP Yapay Zekâ Anahtarım";
+}
+
+<h2 class="mb-3">MCP Yapay Zekâ Anahtarım</h2>
+<p class="text-muted">
+    Bu anahtarı Claude Desktop, VS Code veya MCP Inspector istemcisinde
+    <code>Authorization: Bearer &lt;anahtar&gt;</code> başlığı olarak kullanarak yalnızca kendi evcil hayvan verilerinize erişebilirsiniz.
+</p>
+
+@if (TempData["NewMcpKey"] is string rawKey)
+{
+    <div class="alert alert-warning">
+        <div class="fw-bold mb-1">Yeni MCP Anahtarınız (Tek Seferlik Gösterim):</div>
+        <code class="fs-6 user-select-all">@rawKey</code>
+        <div class="mt-2 small">
+            Header örneği: <code>Authorization: Bearer @rawKey</code>
+        </div>
+    </div>
+}
+
+<div class="mb-3">
+    Mevcut durum:
+    @if (ViewBag.HasKey == true)
+    {
+        <span class="badge bg-success">Aktif anahtar tanımlı</span>
+    }
+    else
+    {
+        <span class="badge bg-secondary">Henüz anahtar oluşturulmadı</span>
+    }
+</div>
+
+<form asp-action="GenerateMcpKey" method="post">
+    <button type="submit" class="btn btn-primary">
+        @(ViewBag.HasKey == true ? "Anahtarı Yenile (Eskisi İptal Olur)" : "MCP Anahtarı Oluştur")
+    </button>
+</form>

@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using VetClinic.Web.Data;
 using VetClinic.Web.Models.Entities;
 using VetClinic.Web.Models.ViewModels;
+using System.Security.Cryptography;
+using Microsoft.AspNetCore.Authorization;
+using VetClinic.Web.Mcp;
 
 namespace VetClinic.Web.Controllers;
 
@@ -74,4 +77,29 @@ public class AccountController(
 
     [HttpGet]
     public IActionResult AccessDenied() => View();
+
+    [Authorize]
+    [HttpGet]
+    public async Task<IActionResult> McpKey()
+    {
+        var user = await userManager.GetUserAsync(User);
+        ViewBag.HasKey = !string.IsNullOrEmpty(user?.McpApiKeyHash);
+        return View();
+    }
+
+    [Authorize]
+    [HttpPost, ValidateAntiForgeryToken]
+    public async Task<IActionResult> GenerateMcpKey()
+    {
+        var user = await userManager.GetUserAsync(User);
+        if (user is null) return Challenge();
+
+        var rawKey = "vet_" + Convert.ToHexString(RandomNumberGenerator.GetBytes(24)).ToLowerInvariant();
+        user.McpApiKeyHash = McpAuthHandler.HashKey(rawKey);
+        await userManager.UpdateAsync(user);
+
+        TempData["NewMcpKey"] = rawKey;
+        TempData["Success"] = "Yeni MCP anahtarınız oluşturuldu. Güvenlik gereği yalnızca bu ekranda bir kez gösterilir.";
+        return RedirectToAction(nameof(McpKey));
+    }
 }

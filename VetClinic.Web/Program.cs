@@ -4,6 +4,8 @@ using Microsoft.EntityFrameworkCore;
 using VetClinic.Web.Data;
 using Microsoft.AspNetCore.Identity;
 using VetClinic.Web.Models.Entities;
+using Microsoft.AspNetCore.Authentication;
+using VetClinic.Web.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,33 @@ builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddHttpContextAccessor();
+
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAuthHandler>(McpAuthHandler.SchemeName, null);
+
+builder.Services.AddAuthorizationBuilder()
+    .AddPolicy("McpPolicy", policy =>
+    {
+        policy.AuthenticationSchemes.Add(McpAuthHandler.SchemeName);
+        policy.RequireAuthenticatedUser();
+    });
+
+builder.Services.AddMcpServer()
+    .WithHttpTransport(options =>
+    {
+        options.Stateless = true;
+    })
+    .WithToolsFromAssembly();
+
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("McpCors", policy =>
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod()
+              .WithExposedHeaders("Mcp-Session-Id"));
+});
 builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 3;
@@ -63,9 +92,10 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseHttpsRedirection();
+app.UseWhen(ctx => !ctx.Request.Path.StartsWithSegments("/mcp"),
+    branch => branch.UseHttpsRedirection());
 app.UseRouting();
-
+app.UseCors("McpCors");
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -75,6 +105,9 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+app.MapMcp("/mcp")
+    .RequireAuthorization("McpPolicy")
+    .RequireCors("McpCors");
 
 await SeedData.EnsureSeededAsync(app.Services);
 app.Run();
