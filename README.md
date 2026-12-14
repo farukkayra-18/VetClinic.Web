@@ -120,15 +120,13 @@ erDiagram
 
 ### Ana Sayfa ve Admin Paneli
 [docs/screenshots/01-anasayfa.png]
+
 [docs/screenshots/02-admin-panel.png]
-
-
 
 ### Evcil Hayvan Detayı, Aşı Karnesi ve Randevu Alma
 [docs/screenshots/03-hayvan-asi.png]
+
 [docs/screenshots/04-randevu.png]
-
-
 
 ### REST API Destekli Klinik Bazlı Ciro Raporu
 [docs/screenshots/05-rapor-api.png]
@@ -201,7 +199,9 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketiyle `/mcp` adresinde Streamabl
 
 ### MCP Inspector Test Ekran Görüntüsü
 [docs/screenshots/06-mcp-asi-takvimi.png]
+
 [docs/screenshots/07-mcp-uygun-saatler.png]
+
 [docs/screenshots/08-mcp-randevu-olustur.png]
 
 ## 6. Kurulum ve Çalıştırma
