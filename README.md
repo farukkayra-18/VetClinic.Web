@@ -198,11 +198,11 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketiyle `/mcp` adresinde Streamabl
 | `randevu_olustur` | **Yazma** | `hayvanAdi`, `hizmetId`, `hekimId`, `tarihSaat` | `IAppointmentService` üzerinden `Bekliyor` durumunda randevu oluşturur; çakışma varsa nedenini açıklar |
 
 ### MCP Inspector Test Ekran Görüntüsü
-![docs/screenshots/06-mcp-asi-takvimi.png](.docs/screenshots/06-mcp-asi-takvimi.png)
+![docs/screenshots/06-mcp-asi-takvimi.png](docs/screenshots/06-mcp-asi-takvimi.png)
 
-![docs/screenshots/07-mcp-uygun-saatler.png](.docs/screenshots/07-mcp-uygun-saatler.png)
+![docs/screenshots/07-mcp-uygun-saatler.png](docs/screenshots/07-mcp-uygun-saatler.png)
 
-![docs/screenshots/08-mcp-randevu-olustur.png](.docs/screenshots/08-mcp-randevu-olustur.png)
+![docs/screenshots/08-mcp-randevu-olustur.png](docs/screenshots/08-mcp-randevu-olustur.png)
 
 ## 6. Kurulum ve Çalıştırma
 ```bash
