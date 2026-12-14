@@ -119,17 +119,17 @@ erDiagram
 ## 3. Ekran Görüntüleri
 
 ### Ana Sayfa ve Admin Paneli
-[docs/screenshots/01-anasayfa.png]
+![docs/screenshots/01-anasayfa.png](docs/screenshots/01-anasayfa.png)
 
-[docs/screenshots/02-admin-panel.png]
+![docs/screenshots/02-admin-panel.png](docs/screenshots/02-admin-panel.png)
 
 ### Evcil Hayvan Detayı, Aşı Karnesi ve Randevu Alma
-[docs/screenshots/03-hayvan-asi.png]
+![docs/screenshots/03-hayvan-asi.png](docs/screenshots/03-hayvan-asi.png)   
 
-[docs/screenshots/04-randevu.png]
+![docs/screenshots/04-randevu.png](docs/screenshots/04-randevu.png)
 
 ### REST API Destekli Klinik Bazlı Ciro Raporu
-[docs/screenshots/05-rapor-api.png]
+![docs/screenshots/05-rapor-api.png](docs/screenshots/05-rapor-api.png)
 
 ## 4. REST API Uçları ve Örnek İstek / Cevaplar
 
@@ -198,14 +198,13 @@ Uygulama, `ModelContextProtocol.AspNetCore` paketiyle `/mcp` adresinde Streamabl
 | `randevu_olustur` | **Yazma** | `hayvanAdi`, `hizmetId`, `hekimId`, `tarihSaat` | `IAppointmentService` üzerinden `Bekliyor` durumunda randevu oluşturur; çakışma varsa nedenini açıklar |
 
 ### MCP Inspector Test Ekran Görüntüsü
-[docs/screenshots/06-mcp-asi-takvimi.png]
+![docs/screenshots/06-mcp-asi-takvimi.png](.docs/screenshots/06-mcp-asi-takvimi.png)
 
-[docs/screenshots/07-mcp-uygun-saatler.png]
+![docs/screenshots/07-mcp-uygun-saatler.png](.docs/screenshots/07-mcp-uygun-saatler.png)
 
-[docs/screenshots/08-mcp-randevu-olustur.png]
+![docs/screenshots/08-mcp-randevu-olustur.png](.docs/screenshots/08-mcp-randevu-olustur.png)
 
 ## 6. Kurulum ve Çalıştırma
-
 ```bash
 git clone https://github.com/farukkayra-18/VetClinic.Web.git
 cd VetClinic.Web
