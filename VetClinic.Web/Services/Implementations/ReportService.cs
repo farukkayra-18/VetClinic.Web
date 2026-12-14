@@ -37,12 +37,15 @@ public class ReportService(ApplicationDbContext db) : IReportService
         )).ToList();
     }
 
-    public async Task<List<ServiceRevenueDto>> GetRevenueByServiceAsync(DateOnly? from, DateOnly? to)
+    public async Task<List<ServiceRevenueDto>> GetRevenueByServiceAsync(DateOnly? from, DateOnly? to, int? clinicId = null)
     {
         var query = db.Appointments
-            .Include(a => a.Service)
+            .Include(a => a.Service).ThenInclude(s => s.Clinic)
             .Where(a => a.Status != AppointmentStatus.Cancelled && a.Status != AppointmentStatus.Rejected)
             .AsQueryable();
+
+        if (clinicId.HasValue)
+            query = query.Where(a => a.Service.ClinicId == clinicId.Value);
 
         if (from.HasValue)
         {
@@ -56,11 +59,11 @@ public class ReportService(ApplicationDbContext db) : IReportService
             query = query.Where(a => a.StartAt < end);
         }
 
-        // SQLite decimal SUM kısıtına takılmamak için hafif projeksiyonu çekip LINQ ile grupluyoruz
         var rows = await query
             .Select(a => new
             {
                 a.ServiceId,
+                ClinicName = a.Service.Clinic.Name,
                 ServiceName = a.Service.Name,
                 a.Status,
                 a.PriceSnapshot
@@ -68,14 +71,16 @@ public class ReportService(ApplicationDbContext db) : IReportService
             .ToListAsync();
 
         return rows
-            .GroupBy(r => new { r.ServiceId, r.ServiceName })
+            .GroupBy(r => new { r.ServiceId, r.ClinicName, r.ServiceName })
             .Select(g => new ServiceRevenueDto(
                 g.Key.ServiceId,
+                g.Key.ClinicName,
                 g.Key.ServiceName,
                 TotalAppointments: g.Count(),
                 CompletedAppointments: g.Count(x => x.Status == AppointmentStatus.Completed),
                 TotalRevenue: g.Sum(x => x.PriceSnapshot)))
-            .OrderByDescending(x => x.TotalRevenue)
+            .OrderBy(x => x.ClinicName)
+            .ThenByDescending(x => x.TotalRevenue)
             .ToList();
     }
 }

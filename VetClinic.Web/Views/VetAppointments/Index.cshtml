@@ -56,10 +56,17 @@ else
                             <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
                         </form>
                     }
-                    else if (ap.Status == AppointmentStatus.Approved && User.IsInRole("Veterinarian"))
-                    {
-                        <a asp-action="Complete" asp-route-id="@ap.Id" class="btn btn-sm btn-primary">Muayene Notu Gir</a>
-                    }
+                        else if (ap.Status == AppointmentStatus.Approved && User.IsInRole("Veterinarian"))
+                        {
+                            if (ap.StartAt.Date > DateTime.Today)
+                            {
+                                <span class="badge bg-light text-muted border">Randevu günü bekleniyor</span>
+                            }
+                            else
+                            {
+                                <a asp-action="Complete" asp-route-id="@ap.Id" class="btn btn-sm btn-primary">Muayene Notu Gir</a>
+                            }
+                        }
                 </td>
             </tr>
         }

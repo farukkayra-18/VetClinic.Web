@@ -143,6 +143,8 @@ public class AppointmentService(ApplicationDbContext db) : IAppointmentService
             return ServiceResult<bool>.Fail("Muayene notunu yalnızca randevunun atandığı veteriner girebilir.", 403);
         if (ap.Status != AppointmentStatus.Approved)
             return ServiceResult<bool>.Fail("Yalnızca onaylanmış randevular tamamlanabilir.", 400);
+        if (ap.StartAt.Date > DateTime.Today)
+            return ServiceResult<bool>.Fail("Randevu günü gelmeden muayene notu girilemez.", 400);
 
         var adminDate = DateOnly.FromDateTime(ap.StartAt);
         if (!string.IsNullOrWhiteSpace(vaccineName) && nextDoseDate.HasValue && nextDoseDate.Value <= adminDate)

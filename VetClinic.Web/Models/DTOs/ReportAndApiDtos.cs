@@ -23,6 +23,7 @@ public record PetVaccineTimelineDto(
 
 public record ServiceRevenueDto(
     int ServiceId,
+    string ClinicName,
     string ServiceName,
     int TotalAppointments,
     int CompletedAppointments,

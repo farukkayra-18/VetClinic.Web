@@ -68,6 +68,11 @@ public class VetAppointmentsController(
             TempData["Error"] = "Yalnızca onaylanmış randevular tamamlanabilir.";
             return RedirectToAction(nameof(Index));
         }
+        if (ap.StartAt.Date > DateTime.Today)
+        {
+            TempData["Error"] = "Randevu günü gelmeden muayene notu girilemez.";
+            return RedirectToAction(nameof(Index));
+        }
 
         return View(new CompleteAppointmentViewModel
         {
