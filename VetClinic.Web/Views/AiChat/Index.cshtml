@@ -1,0 +1,135 @@
+﻿@{
+    ViewData["Title"] = "AI Klinik Asistanı";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center py-3">
+                <div>
+                    <h5 class="mb-0"><i class="bi bi-robot me-2"></i>PatiVet AI Asistan (Gemini + MCP)</h5>
+                    <small class="opacity-75">Aşı takvimi, uygun randevu saatleri ve randevu oluşturma için sohbet edin</small>
+                </div>
+                <span class="badge bg-light text-success">MCP Bağlı</span>
+            </div>
+
+            <div class="card-body bg-light" id="chatBox" style="height: 460px; overflow-y: auto;">
+                <div class="d-flex mb-3">
+                    <div class="bg-white border rounded-3 p-3 shadow-sm" style="max-width: 80%;">
+                        <div class="fw-semibold text-success mb-1">PatiVet AI</div>
+                        Merhaba! Evcil hayvanlarının aşı takvimini sorabilir, uygun randevu saatlerine bakabilir veya doğrudan randevu oluşturabilirsin.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer bg-white p-3">
+                <div class="d-flex flex-wrap gap-2 mb-2">
+                    <button type="button" class="btn btn-sm btn-outline-success quick-prompt">Evcil hayvanlarımın aşı takvimi nedir?</button>
+                    <button type="button" class="btn btn-sm btn-outline-success quick-prompt">Yarın 1 numaralı hizmet için uygun saatler neler?</button>
+                    <button type="button" class="btn btn-sm btn-outline-success quick-prompt">Maya için randevu almak istiyorum</button>
+                </div>
+
+                <form id="chatForm" class="d-flex gap-2">
+                    @Html.AntiForgeryToken()
+                    <input type="text" id="messageInput" class="form-control" placeholder="Mesajınızı yazın..." autocomplete="off" required />
+                    <button type="submit" id="sendBtn" class="btn btn-success px-4">Gönder</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const chatBox = document.getElementById('chatBox');
+        const chatForm = document.getElementById('chatForm');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const history = [];
+
+        function appendMessage(role, text, usedTools = []) {
+            const wrapper = document.createElement('div');
+            wrapper.className = role === 'user' ? 'd-flex justify-content-end mb-3' : 'd-flex mb-3';
+
+            const bubble = document.createElement('div');
+            bubble.className = role === 'user'
+                ? 'bg-success text-white rounded-3 p-3 shadow-sm'
+                : 'bg-white border rounded-3 p-3 shadow-sm';
+            bubble.style.maxWidth = '80%';
+            bubble.style.whiteSpace = 'pre-wrap';
+
+            if (role !== 'user') {
+                const title = document.createElement('div');
+                title.className = 'fw-semibold text-success mb-1';
+                title.textContent = 'PatiVet AI';
+                bubble.appendChild(title);
+            }
+
+            const body = document.createElement('div');
+            body.textContent = text;
+            bubble.appendChild(body);
+
+            if (usedTools && usedTools.length > 0) {
+                const badgeWrap = document.createElement('div');
+                badgeWrap.className = 'mt-2 pt-2 border-top d-flex flex-wrap gap-1';
+                usedTools.forEach(t => {
+                    const badge = document.createElement('span');
+                    badge.className = 'badge bg-success-subtle text-success border border-success-subtle';
+                    badge.textContent = 'MCP Araç: ' + t;
+                    badgeWrap.appendChild(badge);
+                });
+                bubble.appendChild(badgeWrap);
+            }
+
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+        }
+
+        async function sendMessage(text) {
+            appendMessage('user', text);
+            messageInput.value = '';
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'Düşünüyor...';
+
+            const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+            try {
+                const res = await fetch('/AiChat/Send', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': token
+                    },
+                    body: JSON.stringify({ message: text, history })
+                });
+
+                const data = await res.json();
+                if (!res.ok) {
+                    appendMessage('model', 'Hata: ' + (data.error || 'İstek başarısız oldu.'));
+                    return;
+                }
+
+                appendMessage('model', data.reply, data.usedTools || []);
+                history.push({ role: 'user', text });
+                history.push({ role: 'model', text: data.reply });
+            } catch (err) {
+                appendMessage('model', 'Bağlantı hatası: ' + err.message);
+            } finally {
+                sendBtn.disabled = false;
+                sendBtn.textContent = 'Gönder';
+                messageInput.focus();
+            }
+        }
+
+        chatForm.addEventListener('submit', e => {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (text) sendMessage(text);
+        });
+
+        document.querySelectorAll('.quick-prompt').forEach(btn => {
+            btn.addEventListener('click', () => sendMessage(btn.textContent));
+        });
+    </script>
+}

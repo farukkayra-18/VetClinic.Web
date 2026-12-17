@@ -1,11 +1,12 @@
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
+using VetClinic.Web.Data;
+using VetClinic.Web.Mcp;
+using VetClinic.Web.Models.Entities;
 using VetClinic.Web.Services.Implementations;
 using VetClinic.Web.Services.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using VetClinic.Web.Data;
-using Microsoft.AspNetCore.Identity;
-using VetClinic.Web.Models.Entities;
-using Microsoft.AspNetCore.Authentication;
-using VetClinic.Web.Mcp;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,6 +18,8 @@ builder.Services.AddScoped<IAvailabilityService, AvailabilityService>();
 builder.Services.AddScoped<IAppointmentService, AppointmentService>();
 builder.Services.AddScoped<IVaccinationService, VaccinationService>();
 builder.Services.AddScoped<IReportService, ReportService>();
+builder.Services.AddHttpClient();
+builder.Services.AddScoped<IAiChatService, AiChatService>();
 builder.Services.AddHttpContextAccessor();
 
 builder.Services.AddAuthentication()
@@ -25,7 +28,7 @@ builder.Services.AddAuthentication()
 builder.Services.AddAuthorizationBuilder()
     .AddPolicy("McpPolicy", policy =>
     {
-        policy.AuthenticationSchemes.Add(McpAuthHandler.SchemeName);
+        policy.AddAuthenticationSchemes("McpApiKey", IdentityConstants.ApplicationScheme);
         policy.RequireAuthenticatedUser();
     });
 
